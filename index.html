@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Matematik Oyunları Portalı - Kim Matçı Olmak İster, Sudoku İmparatorluğu ve 3D Gör 3D Çiz oyunları ile eğlenerek matematik öğrenin.">
+  <title>Matematik Oyun Portalı</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- GLOBAL NAME INPUT OVERLAY -->
+  <div id="global-name-overlay" class="active">
+    <div class="m-panel-content" style="max-width: 450px; text-align: center;">
+      <div style="font-size: 3.5rem; margin-bottom: 15px; animation: pulse 2s infinite;">📐</div>
+      <h2 style="font-family: var(--font-title); font-size: 1.8rem; margin-bottom: 10px; color: #fff;">Grup Girişi</h2>
+      <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 20px; line-height: 1.5;">Matematik oyunlarına başlamadan önce lütfen grup/sınıf isminizi girin:</p>
+      <input type="text" id="global-player-name-input" placeholder="Grup İsmi..." maxlength="15" style="width: 100%; padding: 12px; margin-bottom: 20px; border-radius: 12px; border: 2px solid rgba(var(--theme-accent-rgb), 0.3); background: rgba(0,0,0,0.4); color: #fff; text-align: center; font-size: 1.1rem; outline: none; transition: border-color 0.3s;" value="Matçıler">
+      <button id="global-save-name-btn" class="play-btn" style="width: 100%; padding: 12px; font-size: 1.1rem; border-radius: 12px;">Giriş Yap</button>
+    </div>
+  </div>
+
+  <!-- Background Particle Animation -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Settings Toggle Control -->
+  <button id="settings-toggle" class="audio-control" aria-label="Ayarlar">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+    <span>AYARLAR</span>
+  </button>
+
+  <div class="app-container">
+    
+    <!-- MAIN MENU SCREEN -->
+    <main id="main-menu-screen" class="screen active">
+      <header>
+        <span class="title-badge">Eğlenceli Matematik Labı</span>
+        <h1 class="main-title">Matematik Oyunları Dünyası</h1>
+        <p class="subtitle" id="menu-welcome-text">Sayılarla oyna, sudoku çöz ve kendini kanıtla!</p>
+      </header>
+
+      <!-- Wheel of Fortune Section -->
+      <div id="wheel-container-section" style="margin: 25px auto 40px auto; display: flex; flex-direction: column; align-items: center; gap: 15px; max-width: 500px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 25px; border-radius: 24px; backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+        <h2 style="font-family: var(--font-title); font-size: 1.3rem; color: #fff; margin: 0; text-shadow: 0 0 10px rgba(var(--theme-accent-rgb), 0.3); text-transform: uppercase; letter-spacing: 1px;">🎯 Çarkıfelek ile Oyununu Seç!</h2>
+        <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0; text-align: center;">Çark hangi oyunda durursa o oyunu başlatabilirsiniz.</p>
+        
+        <div class="wheel-wrapper" style="position: relative; width: 220px; height: 220px; margin: 10px 0;">
+          <!-- Pointer Needle pointing down at the top -->
+          <div class="wheel-pointer" style="position: absolute; top: -14px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 24px solid var(--theme-accent, #00f2fe); z-index: 15; filter: drop-shadow(0 0 8px rgba(var(--theme-accent-rgb), 0.8));"></div>
+          
+          <!-- SVG Wheel -->
+          <svg id="wheel-svg" viewBox="0 0 200 200" style="width: 100%; height: 100%; transform: rotate(0deg); transition: transform 0.1s linear; filter: drop-shadow(0 6px 20px rgba(0,0,0,0.55));">
+            <circle cx="100" cy="100" r="95" fill="rgba(11, 11, 28, 0.9)" stroke="rgba(255, 255, 255, 0.1)" stroke-width="3"/>
+            
+            <!-- 9 Slices (40 degrees each) -->
+            <!-- Slice 0 (Matçı, 0-40 deg) -->
+            <path d="M 100 100 L 192.0 100.0 A 92 92 0 0 1 170.5 159.2 Z" fill="rgba(0, 210, 255, 0.08)" stroke="rgba(0, 210, 255, 0.25)" stroke-width="1.2" />
+            <!-- Slice 1 (Sudoku, 40-80 deg) -->
+            <path d="M 100 100 L 170.5 159.2 A 92 92 0 0 1 116.0 190.6 Z" fill="rgba(255, 123, 0, 0.08)" stroke="rgba(255, 123, 0, 0.25)" stroke-width="1.2" />
+            <!-- Slice 2 (Matçı, 80-120 deg) -->
+            <path d="M 100 100 L 116.0 190.6 A 92 92 0 0 1 54.0 179.7 Z" fill="rgba(0, 210, 255, 0.08)" stroke="rgba(0, 210, 255, 0.25)" stroke-width="1.2" />
+            <!-- Slice 3 (Matçı, 120-160 deg) -->
+            <path d="M 100 100 L 54.0 179.7 A 92 92 0 0 1 13.5 131.5 Z" fill="rgba(0, 210, 255, 0.08)" stroke="rgba(0, 210, 255, 0.25)" stroke-width="1.2" />
+            <!-- Slice 4 (Sudoku, 160-200 deg) -->
+            <path d="M 100 100 L 13.5 131.5 A 92 92 0 0 1 13.5 68.5 Z" fill="rgba(255, 123, 0, 0.08)" stroke="rgba(255, 123, 0, 0.25)" stroke-width="1.2" />
+            <!-- Slice 5 (Sudoku, 200-240 deg) -->
+            <path d="M 100 100 L 13.5 68.5 A 92 92 0 0 1 54.0 20.3 Z" fill="rgba(255, 123, 0, 0.08)" stroke="rgba(255, 123, 0, 0.25)" stroke-width="1.2" />
+            <!-- Slice 6 (Matçı, 240-280 deg) -->
+            <path d="M 100 100 L 54.0 20.3 A 92 92 0 0 1 116.0 9.4 Z" fill="rgba(0, 210, 255, 0.08)" stroke="rgba(0, 210, 255, 0.25)" stroke-width="1.2" />
+            <!-- Slice 7 (Sudoku, 280-320 deg) -->
+            <path d="M 100 100 L 116.0 9.4 A 92 92 0 0 1 170.5 40.8 Z" fill="rgba(255, 123, 0, 0.08)" stroke="rgba(255, 123, 0, 0.25)" stroke-width="1.2" />
+            <!-- Slice 8 (Matçı, 320-360 deg) -->
+            <path d="M 100 100 L 170.5 40.8 A 92 92 0 0 1 192.0 100.0 Z" fill="rgba(0, 210, 255, 0.08)" stroke="rgba(0, 210, 255, 0.25)" stroke-width="1.2" />
+            
+            <!-- Labels oriented to center of each slice -->
+            <text x="100" y="38" fill="#00d2ff" font-size="3.2" font-weight="900" text-anchor="middle" transform="rotate(110, 100, 100)" style="letter-spacing: 0.3px;">MATÇI</text>
+            <text x="100" y="38" fill="#ff7b00" font-size="3.2" font-weight="900" text-anchor="middle" transform="rotate(150, 100, 100)" style="letter-spacing: 0.3px;">SUDOKU</text>
+            <text x="100" y="38" fill="#00d2ff" font-size="3.2" font-weight="900" text-anchor="middle" transform="rotate(190, 100, 100)" style="letter-spacing: 0.3px;">MATÇI</text>
+            <text x="100" y="38" fill="#00d2ff" font-size="3.2" font-weight="900" text-anchor="middle" transform="rotate(230, 100, 100)" style="letter-spacing: 0.3px;">MATÇI</text>
+            <text x="100" y="38" fill="#ff7b00" font-size="3.2" font-weight="900" text-anchor="middle" transform="rotate(270, 100, 100)" style="letter-spacing: 0.3px;">SUDOKU</text>
+            <text x="100" y="38" fill="#ff7b00" font-size="3.2" font-weight="900" text-anchor="middle" transform="rotate(310, 100, 100)" style="letter-spacing: 0.3px;">SUDOKU</text>
+            <text x="100" y="38" fill="#00d2ff" font-size="3.2" font-weight="900" text-anchor="middle" transform="rotate(350, 100, 100)" style="letter-spacing: 0.3px;">MATÇI</text>
+            <text x="100" y="38" fill="#ff7b00" font-size="3.2" font-weight="900" text-anchor="middle" transform="rotate(30, 100, 100)" style="letter-spacing: 0.3px;">SUDOKU</text>
+            <text x="100" y="38" fill="#00d2ff" font-size="3.2" font-weight="900" text-anchor="middle" transform="rotate(70, 100, 100)" style="letter-spacing: 0.3px;">MATÇI</text>
+            
+            <!-- Outer Ring decoration -->
+            <circle cx="100" cy="100" r="92" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+            <!-- Center Knob -->
+            <circle cx="100" cy="100" r="20" fill="#0b0b1c" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+            <circle cx="100" cy="100" r="8" fill="var(--theme-accent, #ff7b00)" style="filter: drop-shadow(0 0 3px rgba(var(--theme-accent-rgb), 0.8));"/>
+          </svg>
+          
+          <!-- Invisible Button covering Center for clicks -->
+          <button id="wheel-center-click" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 50px; height: 50px; border-radius: 50%; border: none; background: transparent; cursor: pointer; z-index: 20;"></button>
+        </div>
+        
+        <div style="display: flex; gap: 10px; width: 100%; justify-content: center; flex-wrap: wrap;">
+          <button id="wheel-spin-btn" class="play-btn" style="padding: 10px 25px; font-size: 0.9rem; border-radius: 12px; --card-accent-color: var(--theme-accent); --card-accent-rgb: var(--theme-accent-rgb);">ÇARKI ÇEVİR</button>
+          <button id="wheel-play-btn" class="play-btn" style="padding: 10px 25px; font-size: 0.9rem; border-radius: 12px; display: none; background: linear-gradient(135deg, var(--neon-cyan), var(--neon-green)); box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);">OYUNA BAŞLA 🚀</button>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <!-- Game 1: Kim Matçı Olmak İster -->
+        <article class="game-card millionaire" data-game="millionaire">
+          <div class="card-icon-container">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.44 2.5 2.5 0 0 1 0-3.12 3 3 0 0 1 0-4.88 2.5 2.5 0 0 1 0-3.12A2.5 2.5 0 0 1 9.5 2Z"></path>
+              <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.44 2.5 2.5 0 0 0 0-3.12 3 3 0 0 0 0-4.88 2.5 2.5 0 0 0 0-3.12A2.5 2.5 0 0 0 14.5 2Z"></path>
+            </svg>
+          </div>
+          <h3>Kim Matçı Olmak İster</h3>
+          <p>Bilgi seviyeni test et! Eğlenceli matematik sorularını cevapla, aşamaları geç ve gerçek bir matematik dehası olduğunu kanıtla.</p>
+          <button class="play-btn">Oyna</button>
+        </article>
+
+        <!-- Game 2: Sudoku İmparatorluğu -->
+        <article class="game-card energies" data-game="energies">
+          <div class="card-icon-container">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="9" y1="3" x2="9" y2="21"></line>
+              <line x1="15" y1="3" x2="15" y2="21"></line>
+              <line x1="3" y1="9" x2="21" y2="9"></line>
+              <line x1="3" y1="15" x2="21" y2="15"></line>
+            </svg>
+          </div>
+          <h3>Sudoku İmparatorluğu</h3>
+          <p>Klasik, toplamalı/çıkarmalı, çarpmalı/bölmeli ve üslü sudoku kafesleri! Matrisi doldur, kafeslerin işlemlerini çöz ve en yüksek puanı al.</p>
+          <button class="play-btn">Oyna</button>
+        </article>
+
+        <!-- Game 3: 3D Gör 3D Çiz -->
+        <article class="game-card elements card-disabled" data-game="elements" style="opacity: 0.5; filter: grayscale(100%); pointer-events: none;">
+          <div class="card-icon-container">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+              <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+          </div>
+          <h3>3D Gör 3D Çiz</h3>
+          <p>Farklı açılardan görünümleri verilen 3 boyutlu şekli küpler yerleştirerek inşa et. Seviyeleri geç, zihinden geometrik çizim yeteneğini kanıtla!</p>
+          <button class="play-btn" disabled style="opacity: 0.6; cursor: not-allowed; background: #333; color: #777;">Yakında</button>
+        </article>
+      </div>
+    </main>
+
+    <!-- GAME 1 SCREEN (Kim Matçı Olmak İster - Millionaire TV Style) -->
+    <section id="millionaire-screen" class="screen">
+      <div class="game-header">
+        <button class="back-btn" data-target="main-menu-screen">← Menüye Dön</button>
+        <span class="game-title">Kim Matçı Olmak İster</span>
+        <div style="width: 100px;"></div> <!-- spacer -->
+      </div>
+      
+      <div class="m-game-layout">
+        <!-- Main Game Area -->
+        <div class="m-game-main">
+          <!-- Top Action bar inside Millionaire containing Jokers, Timer and Cashout -->
+          <div class="m-action-bar">
+            <div class="m-joker-container">
+              <button class="m-joker" id="joker-fifty" aria-label="Yarı Yarıya Jokeri">
+                <span>50:50</span>
+              </button>
+              <button class="m-joker" id="joker-phone" aria-label="Telefon Jokeri">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+              </button>
+              <button class="m-joker" id="joker-audience" aria-label="Seyirci Jokeri">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+              </button>
+              <button class="m-joker" id="joker-double" aria-label="Çift Cevap Jokeri">
+                <span>x2</span>
+              </button>
+            </div>
+
+            <div class="m-control-group">
+              <!-- Phone Joker Timer (starts hidden) -->
+              <div class="m-timer-container hidden" id="m-phone-timer-wrapper" style="border: 1px dashed var(--neon-yellow); border-radius: 50%;">
+                <svg class="timer-ring" width="50" height="50">
+                  <circle class="timer-ring-circle" id="phone-timer-circle" stroke="var(--neon-yellow)" stroke-width="3" fill="transparent" r="22" cx="25" cy="25"/>
+                </svg>
+                <span class="m-timer-text" id="m-phone-timer-counter" style="color: var(--neon-yellow);">30</span>
+              </div>
+
+              <!-- Timer container (only active levels 1-10) -->
+              <div class="m-timer-container" id="m-timer-wrapper">
+                <svg class="timer-ring" width="50" height="50">
+                  <circle class="timer-ring-circle" stroke="var(--theme-accent)" stroke-width="3" fill="transparent" r="22" cx="25" cy="25"/>
+                </svg>
+                <span class="m-timer-text" id="m-timer-counter">30</span>
+              </div>
+
+              <!-- Cash Out Button -->
+              <button id="m-cashout-btn" class="m-cashout-btn">ÇEKİL</button>
+            </div>
+          </div>
+
+          <!-- Main Quiz Board Container -->
+          <div class="m-quiz-board">
+            <!-- Audience Results Display (starts hidden) -->
+            <div id="m-audience-results" class="m-audience-results hidden">
+              <span class="results-title">📊 SINIF OYLAMASI:</span>
+              <span class="results-values" id="m-audience-results-vals">A: %0 | B: %0 | C: %0 | D: %0</span>
+            </div>
+
+            <!-- Double Answer Active Banner (starts hidden) -->
+            <div id="m-double-active-banner" class="m-double-active-banner hidden">
+              <span>🛡️ ÇİFT CEVAP AKTİF: Yanlış seçseniz bile ikinci bir hakkınız var!</span>
+            </div>
+
+            <!-- Question Box -->
+            <div class="m-question-container">
+              <div class="m-hex-border m-question-box">
+                <p id="m-question-text">Soru yükleniyor...</p>
+              </div>
+            </div>
+
+            <!-- Answers Grid -->
+            <div class="m-answers-grid">
+              <button class="m-hex-border m-answer-btn" data-index="0">
+                <span class="m-answer-letter">A:</span>
+                <span class="m-answer-val" id="ans-0">-</span>
+              </button>
+              <button class="m-hex-border m-answer-btn" data-index="1">
+                <span class="m-answer-letter">B:</span>
+                <span class="m-answer-val" id="ans-1">-</span>
+              </button>
+              <button class="m-hex-border m-answer-btn" data-index="2">
+                <span class="m-answer-letter">C:</span>
+                <span class="m-answer-val" id="ans-2">-</span>
+              </button>
+              <button class="m-hex-border m-answer-btn" data-index="3">
+                <span class="m-answer-letter">D:</span>
+                <span class="m-answer-val" id="ans-3">-</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible Money Ladder Sidebar -->
+        <aside id="millionaire-sidebar" class="m-sidebar">
+          <!-- Slide toggle tab trigger (Only vertical label, no arrow icon) -->
+          <button id="sidebar-toggle-btn" class="m-sidebar-tab" aria-label="Ödül Tablosunu Aç/Kapat">
+            <span class="tab-label">ÖDÜLLER</span>
+          </button>
+
+          <div class="m-sidebar-content">
+            <h3 class="m-sidebar-title">ÖDÜL BASAMAKLARI</h3>
+            <ol class="m-money-ladder" id="m-ladder-list" reversed>
+              <!-- 15 levels, reversing count. Bold highlights are Milestones (Baraj) -->
+              <li class="ladder-step milestone gold" data-level="15" id="step-15">
+                <span class="step-num">15</span>
+                <span class="step-dot">◆</span>
+                <span class="step-val">1.000.000 ₺</span>
+              </li>
+              <li class="ladder-step" data-level="14" id="step-14">
+                <span class="step-num">14</span>
+                <span class="step-dot">◆</span>
+                <span class="step-val">500.000 ₺</span>
+              </li>
+              <li class="ladder-step" data-level="13" id="step-13">
+                <span class="step-num">13</span>
+                <span class="step-dot">◆</span>
+                <span class="step-val">250.000 ₺</span>
+              </li>
+              <li class="ladder-step" data-level="12" id="step-12">
+                <span class="step-num">12</span>
+                <span class="step-dot">◆</span>
+                <span class="step-val">125.000 ₺</span>
+              </li>
+              <li class="ladder-step" data-level="11" id="step-11">
+                <span class="step-num">11</span>
+                <span class="step-dot">◆</span>
+                <span class="step-val">60.000 ₺</span>
+              </li>
+              <li class="ladder-step milestone silver" data-level="10" id="step-10">
+                <span class="step-num">10</span>
+                <span class="step-dot">◆</span>
+                <span class="step-val">30.000 ₺</span>
+              </li>
+              <li class="ladder-step" data-level="9" id="step-9">
+                <span class="step-num">9</span>
+                <span class="step-dot">◆</span>
+                <span class="step-val">15.000 ₺</span>
+              </li>
+              <li class="ladder-step" data-level="8" id="step-8">
+                <span class="step-num">8</span>
+                <span class="step-dot">◆</span>
+                <span class="step-val">7.500 ₺</span>
+              </li>
+              <li class="ladder-step" data-level="7" id="step-7">
+                <span class="step-num">7</span>
+                <span class="step-dot">◆</span>
+                <span class="step-val">5.000 ₺</span>
+              </li>
+              <li class="ladder-step" data-level="6" id="step-6">
+                <span class="step-num">6</span>
+                <span class="step-dot">◆</span>
+                <span class="step-val">3.000 ₺</span>
+              </li>
+              <li class="ladder-step milestone bronze" data-level="5" id="step-5">
+                <span class="step-num">5</span>
+                <span class="step-dot">◆</span>
+                <span class="step-val">2.000 ₺</span>
+              </li>
+              <li class="ladder-step" data-level="4" id="step-4">
+                <span class="step-num">4</span>
+                <span class="step-dot">◆</span>
+                <span class="step-val">1.000 ₺</span>
+              </li>
+              <li class="ladder-step" data-level="3" id="step-3">
+                <span class="step-num">3</span>
+                <span class="step-dot">◆</span>
+                <span class="step-val">500 ₺</span>
+              </li>
+              <li class="ladder-step" data-level="2" id="step-2">
+                <span class="step-num">2</span>
+                <span class="step-dot">◆</span>
+                <span class="step-val">300 ₺</span>
+              </li>
+              <li class="ladder-step active" data-level="1" id="step-1">
+                <span class="step-num">1</span>
+                <span class="step-dot">◆</span>
+                <span class="step-val">100 ₺</span>
+              </li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+
+      <!-- INTRO USERNAME INPUT PANEL OVERLAY -->
+      <div id="m-intro-panel" class="m-overlay-panel active">
+        <div class="m-panel-content">
+          <h2>📐 Grup Girişi</h2>
+          <p>Milyonluk matematik yarışmasına hoş geldiniz! Yarışmaya başlamak için grup isminizi girin:</p>
+          <input type="text" id="m-player-name-input" placeholder="Grup İsmi..." maxlength="15" value="Matçıler">
+          <button id="m-start-btn" class="play-btn" style="--card-accent-color: var(--neon-cyan); --card-accent-rgb: 0, 242, 254; margin-top: 20px;">Yarışmaya Başla</button>
+        </div>
+      </div>
+
+      <!-- GAME OVER / LEADERBOARD PANEL OVERLAY -->
+      <div id="m-gameover-panel" class="m-overlay-panel">
+        <div class="m-panel-content leaderboard-panel">
+          <h2 id="m-gameover-title">Oyun Bitti!</h2>
+          <p id="m-gameover-message">Kazanılan Toplam Ödül: 0 ₺</p>
+          
+          <h3 class="leaderboard-title">🏆 En Yüksek Skorlar</h3>
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>Sıra</th>
+                <th>Oyuncu</th>
+                <th>Kazanılan Ödül</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body">
+              <!-- Dynanically populated via JS -->
+            </tbody>
+          </table>
+          
+          <div class="leaderboard-buttons" style="flex-wrap: wrap;">
+            <button id="m-restart-btn" class="play-btn" style="--card-accent-color: var(--neon-cyan); --card-accent-rgb: 0, 242, 254;">Yeniden Oyna</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- GAME 2 SCREEN (Sudoku İmparatorluğu) -->
+    <section id="energies-screen" class="screen">
+      <div class="game-header">
+        <button class="back-btn" data-target="main-menu-screen">← Menüye Dön</button>
+        <span class="game-title">Sudoku İmparatorluğu</span>
+        <div style="width: 100px;"></div> <!-- spacer -->
+      </div>
+      
+      <div class="s-game-layout">
+        <!-- Stats bar: Score & Time -->
+        <div class="e-stats-bar" style="margin-bottom: 10px;">
+          <div class="e-stat-box" style="border-color: var(--neon-blue); box-shadow: 0 0 10px rgba(0, 210, 255, 0.15);">
+            <span class="e-stat-label" style="color: var(--neon-blue);">SKOR:</span>
+            <span class="e-stat-val" id="s-score-display" style="color: #fff;">0</span>
+          </div>
+          <div class="e-stat-box" style="border-color: var(--neon-yellow); box-shadow: 0 0 10px rgba(255, 222, 23, 0.15);">
+            <span class="e-stat-label" style="color: var(--neon-yellow);">SÜRE:</span>
+            <span class="e-stat-val" id="s-timer-display" style="color: #fff;">60</span>
+          </div>
+          <div class="e-stat-box" style="border-color: var(--neon-pink); box-shadow: 0 0 10px rgba(255, 0, 127, 0.15);">
+            <span class="e-stat-label" style="color: var(--neon-pink);">SEVİYE:</span>
+            <span class="e-stat-val" id="s-level-display" style="color: #fff;">1</span>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; align-items: center; width: 100%; gap: 10px;">
+          <!-- Cage info display (shows current selected cage objective) -->
+          <div id="s-cage-info" style="font-size: 0.9rem; color: var(--neon-yellow); text-shadow: 0 0 5px rgba(255, 222, 23, 0.3); font-weight: bold; min-height: 20px;">Seviye Seçin ve Başlayın</div>
+
+          <!-- Sudoku Grid Container -->
+          <div id="s-grid-container" class="sudoku-grid size-9">
+            <!-- Populated via JS -->
+          </div>
+
+          <!-- On-screen input pad / controller -->
+          <div class="s-controls" style="display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 450px;">
+            <div id="s-numpad" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;">
+              <!-- Dynamic buttons 1-9 & Clear -->
+            </div>
+            
+            <div style="display: flex; gap: 10px;">
+              <button id="s-check-btn" class="play-btn" style="flex: 1; --card-accent-color: var(--neon-blue); --card-accent-rgb: 0, 210, 255; padding: 12px 0;">KONTROL ET</button>
+              <button id="s-clear-btn" class="play-btn" style="flex: 1; --card-accent-color: var(--neon-pink); --card-accent-rgb: 255, 0, 127; padding: 12px 0;">TEMİZLE</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTRO GROUP NAME & SETTINGS OVERLAY -->
+      <div id="s-intro-panel" class="m-overlay-panel active">
+        <div class="m-panel-content" style="max-width: 480px;">
+          <h2 style="font-family: var(--font-title); font-size: 1.8rem; margin-bottom: 10px; color: #fff; text-shadow: 0 0 10px var(--theme-accent);">🧩 Sudoku İmparatorluğu</h2>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5;">Kaç kaçlık bir matriste ve hangi matematik seviyesinde yarışmak istediğinizi seçin:</p>
+          
+          <div style="display: flex; flex-direction: column; gap: 15px; width: 100%; text-align: left; margin-bottom: 20px;">
+            <!-- Group Name -->
+            <div>
+              <label style="color: #fff; font-size: 0.85rem; font-weight: bold; display: block; margin-bottom: 5px;">Grup İsmi:</label>
+              <input type="text" id="s-player-name-input" placeholder="Grup İsmi..." maxlength="15" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.3); color: #fff;" value="Matçılar">
+            </div>
+
+            <!-- Grid Size Selector -->
+            <div>
+              <label style="color: #fff; font-size: 0.85rem; font-weight: bold; display: block; margin-bottom: 5px;">Matris Boyutu (Puan çarpanı değişir):</label>
+              <select id="s-size-select" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.3); color: #fff;">
+                <option value="2">2x2 Grid (Kolay)</option>
+                <option value="4">4x4 Grid (Orta)</option>
+                <option value="9" selected>9x9 Grid (Zor)</option>
+              </select>
+            </div>
+
+            <!-- Mode Selector (Level 1-5) -->
+            <div>
+              <label style="color: #fff; font-size: 0.85rem; font-weight: bold; display: block; margin-bottom: 5px;">Sudoku Matematik Seviyesi:</label>
+              <select id="s-level-select" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.3); color: #fff;">
+                <option value="1" selected>Seviye 1: Normal Klasik Sudoku</option>
+                <option value="2">Seviye 2: Toplama & Çıkarma Kafesleri</option>
+                <option value="3">Seviye 3: Çarpma & Bölme Kafesleri</option>
+                <option value="4">Seviye 4: Üslü İfade Kafesleri</option>
+                <option value="5">Seviye 5: Karışık (Hepsi)</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="s-start-btn" class="play-btn" style="--card-accent-color: var(--neon-blue); --card-accent-rgb: 0, 210, 255; width: 100%; padding: 12px 0;">Yarışmaya Başla 🚀</button>
+        </div>
+      </div>
+
+      <!-- GAME OVER / LEADERBOARD OVERLAY -->
+      <div id="s-gameover-panel" class="m-overlay-panel">
+        <div class="m-panel-content leaderboard-panel">
+          <h2>Oyun Bitti!</h2>
+          <p id="s-gameover-message">Kazanılan Toplam Skor: 0 Puan</p>
+          
+          <h3 class="leaderboard-title">🏆 En Yüksek Skorlar</h3>
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>Sıra</th>
+                <th>Grup</th>
+                <th>Boyut</th>
+                <th>Mod</th>
+                <th>Skor</th>
+              </tr>
+            </thead>
+            <tbody id="s-leaderboard-body">
+              <!-- Dynanically populated via JS -->
+            </tbody>
+          </table>
+          
+          <div class="leaderboard-buttons" style="flex-wrap: wrap;">
+            <button id="s-restart-btn" class="play-btn" style="--card-accent-color: var(--neon-blue); --card-accent-rgb: 0, 210, 255;">Yeniden Oyna</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME 3 SCREEN (3D Gör 3D Çiz) -->
+    <section id="elements-screen" class="screen">
+      <div class="game-header">
+        <button class="back-btn" data-target="main-menu-screen">← Menüye Dön</button>
+        <span class="game-title">3D Gör 3D Çiz</span>
+        <div style="width: 100px;"></div> <!-- spacer -->
+      </div>
+      
+      <div class="el-game-layout">
+        <!-- Left Column: Projections / Target views -->
+        <div class="el-card-panel" style="flex: 1.2; display: flex; flex-direction: column; gap: 15px;">
+          <div class="el-target-card" style="padding: 15px;">
+            <span class="el-badge" style="background: rgba(255, 0, 127, 0.2); border-color: var(--neon-pink); color: var(--neon-pink);">HEDEF 3D GÖRÜNÜM</span>
+                        <div id="projection-views-container" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; width: 100%;">
+              <!-- Orthographic views (Front, Top, Right, etc.) rendered dynamically or statically -->
+              <div class="proj-box">
+                <span class="proj-title">Ön (Sol → Sağ)</span>
+                <div class="proj-grid" id="proj-front"></div>
+              </div>
+              <div class="proj-box">
+                <span class="proj-title">Üst (Sol → Sağ)</span>
+                <div class="proj-grid" id="proj-top"></div>
+              </div>
+              <div class="proj-box">
+                <span class="proj-title">Sağ (Arka → Ön)</span>
+                <div class="proj-grid" id="proj-right"></div>
+              </div>
+              <div class="proj-box proj-extra">
+                <span class="proj-title">Sol (Ön → Arka)</span>
+                <div class="proj-grid" id="proj-left"></div>
+              </div>
+              <div class="proj-box proj-extra">
+                <span class="proj-title">Arka (Sağ → Sol)</span>
+                <div class="proj-grid" id="proj-back"></div>
+              </div>
+              <div class="proj-box proj-extra">
+                <span class="proj-title">Alt (Sol → Sağ)</span>
+                <div class="proj-grid" id="proj-bottom"></div>
+              </div>
+            </div>
+            
+            <!-- Level 1 target rotatable model container -->
+            <div id="target-3d-model-wrapper" style="width: 100%; height: 180px; margin-top: 15px; background: rgba(0,0,0,0.3); border-radius: 8px; border: 1px dashed rgba(255,0,127,0.3); position: relative; overflow: hidden; perspective: 400px; display: none;">
+              <div id="target-3d-space" style="width: 100%; height: 100%; position: absolute; transform-style: preserve-3d; transform: rotateX(-30deg) rotateY(45deg);"></div>
+              <span style="position: absolute; bottom: 5px; right: 8px; font-size: 0.7rem; color: var(--neon-pink);">Kılavuz 3D Model</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Column: Voxel editor workspace -->
+        <div class="el-beaker-panel" style="flex: 1.5; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+          <!-- 3D Canvas Editor -->
+          <div class="voxel-viewport" id="voxel-viewport-element">
+            <!-- 3D Space wrapper -->
+            <div class="voxel-space" id="voxel-space-element">
+              <!-- Grid floor floor-line meshes and placed cubes render here -->
+            </div>
+            
+            <div style="position: absolute; bottom: 10px; left: 10px; display: flex; gap: 5px;">
+              <button class="view-rotate-btn" data-angle="-45">↺ Dön</button>
+              <button class="view-rotate-btn" data-angle="45">Dön ↻</button>
+              <button class="view-rotate-btn" data-pitch="15">▲ Yukarı</button>
+              <button class="view-rotate-btn" data-pitch="-15">Aşağı ▼</button>
+            </div>
+            <span style="position: absolute; top: 10px; right: 12px; font-size: 0.7rem; color: var(--text-secondary);">Sürükle-Döndür 🖱️</span>
+          </div>
+          
+          <div class="el-control-actions" style="width: 100%; max-width: 450px; display: flex; gap: 10px;">
+            <button id="v-check-btn" class="el-control-btn combine" style="flex: 1; padding: 12px 0;">Çizimi Bitir ve Kontrol Et</button>
+            <button id="v-clear-btn" class="el-control-btn clear" style="flex: 1; padding: 12px 0;">Temizle</button>
+          </div>
+        </div>
+
+        <!-- Right Column: Instructions / Floor grid layer click triggers -->
+        <div class="el-dispenser-panel" style="flex: 1;">
+          <h3 class="panel-title">📐 KÜP ÇİZİM MASASI</h3>
+          <p class="panel-desc" style="font-size: 0.75rem;">Yatay tabanda tıklama yaparak küp yerleştirin. Her tık yüksekliği artırır (en fazla 3 küp), 4. tık siler.</p>
+          
+          <!-- Floor grid selector triggers -->
+          <div id="voxel-floor-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 15px auto; max-width: 180px;">
+            <!-- Buttons for grid layout generated dynamically -->
+          </div>
+          
+          <button id="el-open-periodic-btn" class="play-btn" style="--card-accent-color: var(--neon-pink); --card-accent-rgb: 255, 0, 127; width: 100%; margin-top: 15px; font-size: 0.75rem; padding: 10px 0;">📐 Nasıl Oynanır? / Yardım</button>
+        </div>
+      </div>
+
+      <!-- Stats bar inside Voxel game -->
+      <div class="el-stats-bar">
+        <div class="el-stat-box">
+          <span class="el-stat-label">SKOR:</span>
+          <span class="el-stat-val" id="v-score-display">0</span>
+        </div>
+        <div class="el-stat-box">
+          <span class="el-stat-label">SÜRE:</span>
+          <span class="el-stat-val" id="v-timer-display">60</span>
+        </div>
+        <div class="el-stat-box">
+          <span class="el-stat-label">GRUP:</span>
+          <span class="el-stat-val" id="v-group-display">Matçılar</span>
+        </div>
+      </div>
+
+      <!-- INTRO GROUP NAME & LEVEL SELECT OVERLAY -->
+      <div id="v-intro-panel" class="m-overlay-panel active">
+        <div class="m-panel-content">
+          <h2>📐 3D Gör 3D Çiz</h2>
+          <p>Farklı açılardan görünümleri verilen 3 boyutlu yapıyı küpleri kullanarak inşa edin!</p>
+          <p>Yarışmaya başlamak için detayları seçin:</p>
+          
+          <div style="display: flex; flex-direction: column; gap: 15px; width: 100%; text-align: left; margin: 15px 0;">
+            <div>
+              <label style="color: #fff; font-size: 0.85rem; font-weight: bold; display: block; margin-bottom: 5px;">Grup İsmi:</label>
+              <input type="text" id="v-player-name-input" placeholder="Grup İsmi..." maxlength="15" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.3); color: #fff;" value="Matçılar">
+            </div>
+
+            <div>
+              <label style="color: #fff; font-size: 0.85rem; font-weight: bold; display: block; margin-bottom: 5px;">Zorluk Seviyesi:</label>
+              <select id="v-level-select" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.3); color: #fff;">
+                <option value="1" selected>Seviye 1: Tüm 6 yüzü de görebilirsin + 3D Kılavuz Model (1x Puan)</option>
+                <option value="2">Seviye 2: 5 yüzün görünümü verilir (1.5x Puan)</option>
+                <option value="3">Seviye 3: Sadece Ön, Üst ve Sağ görünümler verilir (2.5x Puan)</option>
+              </select>
+            </div>
+          </div>
+          
+          <button id="v-start-btn" class="play-btn" style="--card-accent-color: var(--neon-pink); --card-accent-rgb: 255, 0, 127; margin-top: 10px; width: 100%; padding: 12px 0;">Yarışmaya Başla 🚀</button>
+        </div>
+      </div>
+
+      <!-- GAME OVER / LEADERBOARD OVERLAY -->
+      <div id="v-gameover-panel" class="m-overlay-panel">
+        <div class="m-panel-content leaderboard-panel">
+          <h2>Oyun Bitti!</h2>
+          <p id="v-gameover-message">Doğru Çizilen Şekil Sayısı: 0 | Toplam Puan: 0</p>
+          
+          <h3 class="leaderboard-title">🏆 En Yüksek Skorlar</h3>
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>Sıra</th>
+                <th>Grup</th>
+                <th>Seviye</th>
+                <th>Çizilen</th>
+                <th>Puan</th>
+              </tr>
+            </thead>
+            <tbody id="v-leaderboard-body">
+              <!-- Dynamically populated via JS -->
+            </tbody>
+          </table>
+          
+          <div class="leaderboard-buttons" style="flex-wrap: wrap;">
+            <button id="v-restart-btn" class="play-btn" style="--card-accent-color: var(--neon-pink); --card-accent-rgb: 255, 0, 127;">Yeniden Oyna</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- SETTINGS MODAL OVERLAY -->
+  <div id="settings-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>⚙️ Sistem Ayarları</h2>
+        <button id="close-settings" class="close-btn" aria-label="Kapat">&times;</button>
+      </div>
+      
+      <!-- Settings Tabs -->
+      <div class="modal-tabs">
+        <button class="tab-btn active" data-tab="tab-ses-grafik">Ses & Grafik</button>
+        <button class="tab-btn" data-tab="tab-oyun-profil">Oyun & Profil</button>
+      </div>
+
+      <!-- Tab Content: Ses & Grafik -->
+      <div id="tab-ses-grafik" class="tab-content active">
+        <!-- 1. Master Volume -->
+        <div class="setting-group">
+          <label for="setting-master-volume">Genel Ses Seviyesi</label>
+          <div class="slider-container">
+            <input type="range" id="setting-master-volume" min="0" max="100" value="80">
+            <span class="value-display" id="val-master-volume">80%</span>
+          </div>
+        </div>
+
+        <!-- 2. SFX Switch -->
+        <div class="setting-group toggle-group">
+          <label for="setting-sfx-toggle">Ses Efektleri (SFX)</label>
+          <label class="switch">
+            <input type="checkbox" id="setting-sfx-toggle" checked>
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <!-- 3. Music Switch -->
+        <div class="setting-group toggle-group">
+          <label for="setting-music-toggle">Uzay Melodisi (Arka Plan Müziği)</label>
+          <label class="switch">
+            <input type="checkbox" id="setting-music-toggle">
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <!-- 3b. Music Type Selection -->
+        <div class="setting-group" id="music-type-group" style="display: none;">
+          <label for="setting-music-type">Uzay Melodisi Tarzı</label>
+          <select id="setting-music-type">
+            <option value="drone">Kozmik Uğultu (Sakin Drone)</option>
+            <option value="nebula">Nebula Ezgisi (Gizemli Melodi)</option>
+            <option value="quantum">Kuantum Harmonisi (Glow Akorlar)</option>
+            <option value="pulsar">Pulsar Ritmi (Ritmik Darbeler)</option>
+            <option value="supernova">Süpernova Yankıları (Derin Uzay)</option>
+          </select>
+        </div>
+
+        <!-- 4. Music Volume -->
+        <div class="setting-group">
+          <label for="setting-music-volume">Müzik Ses Seviyesi</label>
+          <div class="slider-container">
+            <input type="range" id="setting-music-volume" min="0" max="100" value="50">
+            <span class="value-display" id="val-music-volume">50%</span>
+          </div>
+        </div>
+
+        <!-- 5. Particle Count -->
+        <div class="setting-group">
+          <label for="setting-particle-count">Parçacık Sayısı (Yoğunluk)</label>
+          <div class="slider-container">
+            <input type="range" id="setting-particle-count" min="20" max="150" value="75">
+            <span class="value-display" id="val-particle-count">75</span>
+          </div>
+        </div>
+
+        <!-- 6. Particle Speed -->
+        <div class="setting-group">
+          <label for="setting-particle-speed">Parçacık Hızı</label>
+          <div class="slider-container">
+            <input type="range" id="setting-particle-speed" min="1" max="5" value="2">
+            <span class="value-display" id="val-particle-speed">Normal</span>
+          </div>
+        </div>
+
+        <!-- 10. Performance Mode -->
+        <div class="setting-group toggle-group">
+          <label for="setting-perf-mode">Performans Modu (Düşük Grafik)</label>
+          <label class="switch">
+            <input type="checkbox" id="setting-perf-mode">
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <!-- 11. Smart Board Scaling Mode -->
+        <div class="setting-group toggle-group">
+          <label for="setting-scaling-toggle">Akıllı Tahta Modu (Otomatik Ölçeklendirme)</label>
+          <label class="switch">
+            <input type="checkbox" id="setting-scaling-toggle">
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Tab Content: Oyun & Profil -->
+      <div id="tab-oyun-profil" class="tab-content">
+        <!-- 9. Username -->
+        <div class="setting-group">
+          <label for="setting-username">Grup İsmi (Sınıf)</label>
+          <input type="text" id="setting-username" placeholder="Grup İsmi..." maxlength="15" value="Matçıler">
+        </div>
+
+        <!-- 7. Color Theme -->
+        <div class="setting-group">
+          <label for="setting-theme">Neon Arayüz Teması</label>
+          <select id="setting-theme">
+            <option value="cyan">Kozmik Turkuaz (Varsayılan)</option>
+            <option value="purple">Plazma Moru</option>
+            <option value="green">Zümrüt Yeşili</option>
+          </select>
+        </div>
+
+        <!-- 8. Default Difficulty -->
+        <div class="setting-group">
+          <label for="setting-difficulty">Varsayılan Oyun Zorluğu</label>
+          <select id="setting-difficulty">
+            <option value="easy">Kolay (Öğrenci)</option>
+            <option value="medium" selected>Orta (Asistan)</option>
+            <option value="hard">Zor (Profesör)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="save-settings" class="play-btn">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIENCE JOKER VOTE INPUT MODAL -->
+  <div id="m-audience-modal" class="modal-overlay">
+    <div class="modal-content audience-modal-content" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2>📊 Sınıf Oylaması</h2>
+        <button id="close-audience-modal" class="close-btn" aria-label="Kapat">&times;</button>
+      </div>
+      <div class="audience-modal-body">
+        <p style="font-size: 0.85rem; margin-bottom: 15px; color: var(--text-secondary);">Sırasıyla şıkları seçip sınıf oylarını numpad ile girin:</p>
+        
+        <!-- Options & Vote Values -->
+        <div class="vote-selector-grid">
+          <button class="vote-option-btn active" data-option="A">
+            <span class="opt-label">A</span>
+            <span class="opt-val" id="vote-val-A">0</span>
+          </button>
+          <button class="vote-option-btn" data-option="B">
+            <span class="opt-label">B</span>
+            <span class="opt-val" id="vote-val-B">0</span>
+          </button>
+          <button class="vote-option-btn" data-option="C">
+            <span class="opt-label">C</span>
+            <span class="opt-val" id="vote-val-C">0</span>
+          </button>
+          <button class="vote-option-btn" data-option="D">
+            <span class="opt-label">D</span>
+            <span class="opt-val" id="vote-val-D">0</span>
+          </button>
+        </div>
+
+        <!-- Numpad & Controls -->
+        <div class="numpad-container">
+          <div class="numpad-grid">
+            <button class="num-btn" data-val="1">1</button>
+            <button class="num-btn" data-val="2">2</button>
+            <button class="num-btn" data-val="3">3</button>
+            <button class="num-btn" data-val="4">4</button>
+            <button class="num-btn" data-val="5">5</button>
+            <button class="num-btn" data-val="6">6</button>
+            <button class="num-btn" data-val="7">7</button>
+            <button class="num-btn" data-val="8">8</button>
+            <button class="num-btn" data-val="9">9</button>
+            <button class="num-btn clear-btn" id="numpad-clear">C</button>
+            <button class="num-btn" data-val="0">0</button>
+            <button class="num-btn back-btn-char" id="numpad-back">⌫</button>
+          </div>
+        </div>
+
+        <div class="audience-modal-actions" style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">
+          <button id="save-audience-votes" class="play-btn" style="--card-accent-color: var(--neon-green); --card-accent-rgb: 0, 255, 136;">Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERIODIC TABLE MODAL OVERLAY -->
+  <div id="el-periodic-modal" class="modal-overlay">
+    <div class="modal-content periodic-modal-content" style="max-width: 600px; width: 95%;">
+      <div class="modal-header">
+        <h2>📐 3D Gör 3D Çiz Oyun Kılavuzu</h2>
+        <button id="close-periodic-modal" class="close-btn" aria-label="Kapat">&times;</button>
+      </div>
+      <div class="periodic-modal-body" style="padding: 20px; line-height: 1.6; color: #fff; text-align: left;">
+        <p style="font-size: 1rem; margin-bottom: 15px; color: var(--neon-pink); font-weight: bold; text-align: center;">Farklı açılardan görünümleri verilen yapıyı 3D olarak inşa edin!</p>
+        
+        <ul style="list-style-type: none; padding: 0; font-size: 0.85rem; display: flex; flex-direction: column; gap: 12px;">
+          <li>🧱 <strong>Küp Yerleştirme:</strong> Sağdaki "KÜP ÇİZİM MASASI" ızgarasında hücrelere tıklayın. Her tıklama o hücredeki küp yüksekliğini 1 artırır (en fazla 3). 4. tıklama o sütunu sıfırlar.</li>
+          <li>🔄 <strong>Kamera Döndürme (Orbit):</strong> Sol tıkla basılı tutup sürükleyerek 3D görüntüleme alanında kamerayı döndürebilirsiniz. Ya da altındaki yön butonlarını kullanabilirsiniz.</li>
+          <li>📊 <strong>Zorluk Seviyeleri:</strong>
+            <ul style="padding-left: 20px; margin-top: 5px; list-style-type: circle;">
+              <li><strong>Seviye 1:</strong> 6 yönün (Ön, Üst, Sağ, Sol, Arka, Alt) iz düşümü verilir ve kılavuz bir 3D model gösterilir. (1x Puan)</li>
+              <li><strong>Seviye 2:</strong> 5 yönün (Alt hariç) iz düşümü verilir, 3D kılavuz model gizlenir. (1.5x Puan)</li>
+              <li><strong>Seviye 3:</strong> Sadece 3 ana yönün (Ön, Üst, Sağ) iz düşümü gösterilir ve matris 4x4'e yükselir. (2.5x Puan)</li>
+            </ul>
+          </li>
+          <li>⏱️ <strong>Süre & Puanlama:</strong> Toplam süre 60 saniyedir. Her doğru çizimde süreye +12 saniye eklenir ve seviyeye bağlı olarak yüksek puan alırsınız. Yanlış çizimler 50 puan kaybettirir.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
